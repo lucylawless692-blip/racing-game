@@ -4,8 +4,9 @@
 
 import { CAR } from './config.js';
 import {
-  SCREEN_FINISH, SCREEN_RACE, autopilotInput, createRace, startRace, stepRace,
+  PLAYER_Z, SCREEN_FINISH, SCREEN_RACE, autopilotInput, createRace, startRace, stepRace,
 } from './race.js';
+import { findSegment } from './track.js';
 
 const STEP = 1 / 60;
 
@@ -44,9 +45,10 @@ function raceUntilBusy(state) {
     const speedPct = state.speed / CAR.maxSpeed;
     const rivalNear = state.rivals.some((car) => {
       const gap = car.progress - state.progress;
-      return gap > -600 && gap < 9000;
+      return gap > 1200 && gap < 8000;
     });
-    if (speedPct > 0.72 && rivalNear) return;
+    const contact = state.popups.some((p) => p.kind === 'bad');
+    if (speedPct > 0.72 && rivalNear && !contact) return;
   }
 }
 
@@ -66,7 +68,13 @@ function raceUntilDrift(state) {
     }
     stepRace(state, input, STEP);
     state.events.length = 0;
-    if (state.screen === SCREEN_RACE && state.drifting && state.speed > CAR.maxSpeed * 0.6) {
+    if (state.screen !== SCREEN_RACE || state.raceTime < 14) continue;
+    const here = findSegment(state.track, state.position + PLAYER_Z);
+    const clearAhead = state.rivals.every((car) => {
+      const gap = car.progress - state.progress;
+      return gap < -400 || gap > 1600;
+    });
+    if (state.drifting && state.speed > CAR.maxSpeed * 0.55 && Math.abs(here.curve) > 2.2 && clearAhead) {
       // Let the smoke build for a few frames, then hold the frame.
       for (let j = 0; j < 7; j += 1) stepRace(state, input, STEP);
       return;

@@ -8,7 +8,7 @@
 //
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
@@ -33,9 +33,24 @@ if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 }
 
+/** Count the files under a directory, for the hand-in summary below. */
+function countFiles(dir: string): number {
+  let total = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) total += countFiles(join(dir, entry.name));
+    else if (entry.isFile()) total += 1;
+  }
+  return total;
+}
+
 try {
   const dossier = buildDossier(out, caps);
   writeFileSync(join(out, 'dossier.json'), dossier);
+  const shots = readdirSync(join(out, 'screenshots')).filter((name) => !name.startsWith('.')).length;
+  console.log(
+    `main.ts: handed in ${countFiles(join(out, 'game'))} game files and ${shots} screenshots; ` +
+    `dossier.json is ${statSync(join(out, 'dossier.json')).size} bytes.`,
+  );
 } catch (err) {
   if (err instanceof DossierError) {
     console.error(`main.ts: no dossier.json written — ${err.message}`);

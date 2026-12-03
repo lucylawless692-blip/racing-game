@@ -123,7 +123,7 @@ function drawSegment(ctx, x1, y1, w1, x2, y2, w2, band, isStart) {
 /** A piece of desert dressing, drawn as a flat shape at a projected place. */
 function drawSprite(ctx, kind, cx, groundY, scale, fogAmount) {
   const s = scale * 3400;
-  if (s < 3 || groundY < -80) return;
+  if (s < 3 || s > 900 || groundY < -80) return;
   const ink = (hex) => fogged(hex, fogAmount);
   ctx.save();
   ctx.translate(cx, groundY);
@@ -355,6 +355,7 @@ function drawWorld(ctx, state) {
       const carX = lerp(segment.p1.screen.x, segment.p2.screen.x, percent) + carScale * car.offset * ROAD.width * (W / 2);
       const carY = lerp(segment.p1.screen.y, segment.p2.screen.y, percent);
       const carW = carScale * CAR.widthWorld * (W / 2) * 0.92;
+      if (carW > 620) continue; // alongside the camera: too close to read as a car
       drawCar(ctx, carX, carY, carW, car, 0, false, segment.fog);
     }
   }
@@ -387,20 +388,20 @@ function drawPlayerCar(ctx, state) {
   const bounce = Math.sin(state.time * 31) * 2.2 * pct + (state.offRoad ? Math.sin(state.time * 57) * 3.4 : 0);
   const w = 330;
   const cx = W / 2 + state.steerVisual * 14 + (state.shake ? (Math.random() - 0.5) * state.shake : 0);
-  // Exhaust flame while accelerating hard.
+  drawCar(ctx, cx, H - 26 + bounce, w, state.playerDef, state.steerVisual, true, 0);
+  // Exhaust flame licking out under the rear bumper while accelerating hard.
   if (state.screen === SCREEN_RACE && pct > 0.12 && pct < 0.97) {
     ctx.fillStyle = 'rgba(255,140,66,0.75)';
-    const fl = 12 + Math.random() * 16 * pct;
+    const fl = 10 + Math.random() * 15 * pct;
     for (const ex of [-0.16, 0.16]) {
       ctx.beginPath();
-      ctx.moveTo(cx + ex * w - 7, H - 58 + bounce);
-      ctx.lineTo(cx + ex * w + 7, H - 58 + bounce);
-      ctx.lineTo(cx + ex * w, H - 58 + fl + bounce);
+      ctx.moveTo(cx + ex * w - 7, H - 30 + bounce);
+      ctx.lineTo(cx + ex * w + 7, H - 30 + bounce);
+      ctx.lineTo(cx + ex * w, H - 30 + fl + bounce);
       ctx.closePath();
       ctx.fill();
     }
   }
-  drawCar(ctx, cx, H - 26 + bounce, w, state.playerDef, state.steerVisual, true, 0);
   // Drift smoke and sand dust from the rear wheels.
   for (const p of state.particles) {
     const alpha = Math.max(0, 1 - p.age / p.life) * 0.5;
@@ -410,7 +411,7 @@ function drawPlayerCar(ctx, state) {
         ? `rgba(226,165,92,${alpha})`
         : `rgba(230,230,235,${alpha})`;
     ctx.beginPath();
-    ctx.arc(cx + p.x + (p.kind === 'smoke' ? -state.steerVisual * 30 : 0), H - 40 + (p.y ?? 0), p.size + p.age * 22, 0, Math.PI * 2);
+    ctx.arc(cx + p.x + (p.kind === 'smoke' ? -state.steerVisual * 30 : 0), H - 34 + (p.y ?? 0) * 0.35, p.size + p.age * 22, 0, Math.PI * 2);
     ctx.fill();
   }
 }
@@ -503,7 +504,7 @@ function drawHud(ctx, state) {
   ctx.textAlign = 'right';
   ctx.fillStyle = '#ffffff';
   ctx.font = '800 52px system-ui, sans-serif';
-  ctx.fillText(`${kmh}`, W - 66, H - 52);
+  ctx.fillText(`${kmh}`, W - 108, H - 52);
   ctx.font = '700 16px system-ui, sans-serif';
   ctx.fillStyle = '#ffd9a0';
   ctx.fillText('KM/H', W - 30, H - 52);

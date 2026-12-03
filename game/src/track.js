@@ -40,11 +40,11 @@ function layCircuit(plan) {
   addRoad(plan, LENGTH.medium, LENGTH.medium, LENGTH.medium, CURVE.none, HILL.none);        // start/finish straight
   addRoad(plan, LENGTH.medium, LENGTH.long, LENGTH.medium, CURVE.easy, HILL.low);           // Sunrise sweeper (right)
   addRoad(plan, LENGTH.short, LENGTH.short, LENGTH.short, CURVE.none, -HILL.low);           // the dip
-  addRoad(plan, LENGTH.medium, LENGTH.medium, LENGTH.medium, -CURVE.medium, HILL.medium);   // Mesa climb (left)
-  addRoad(plan, LENGTH.short, LENGTH.medium, LENGTH.short, -CURVE.hard, HILL.low);          // Ridge cut (left, hard)
+  addRoad(plan, LENGTH.medium, LENGTH.medium, LENGTH.medium, CURVE.medium, HILL.medium);    // Mesa climb (right)
+  addRoad(plan, LENGTH.short, LENGTH.medium, LENGTH.short, -CURVE.hard, HILL.low);          // Ridge cut (the one hard left)
   addRoad(plan, LENGTH.medium, LENGTH.short, LENGTH.medium, CURVE.none, -HILL.high);        // the drop
   addRoad(plan, LENGTH.short, LENGTH.short, LENGTH.short, CURVE.hairpin, HILL.none);        // Coyote hairpin (right)
-  addRoad(plan, LENGTH.medium, LENGTH.medium, LENGTH.medium, -CURVE.easy, HILL.low);        // Cactus run (left)
+  addRoad(plan, LENGTH.medium, LENGTH.medium, LENGTH.medium, CURVE.easy, HILL.low);         // Cactus run (right)
   addRoad(plan, LENGTH.short, LENGTH.long, LENGTH.short, CURVE.gentle, -HILL.low);          // home bend (right)
   plan[plan.length - 1].yEnd = 0; // close the loop back at start height
 }
@@ -105,6 +105,20 @@ function walkOutline(segments) {
     seg.mapX = x;
     seg.mapZ = z;
     points.push({ x, z });
+  }
+  // Loop closure: the walk ends a step away from where it began; share that gap
+  // evenly over every point so the drawn outline meets itself exactly.
+  const gapX = points[points.length - 1].x - points[0].x;
+  const gapZ = points[points.length - 1].z - points[0].z;
+  points.forEach((p, i) => {
+    const t = i / (points.length - 1);
+    p.x -= gapX * t;
+    p.z -= gapZ * t;
+  });
+  for (const seg of segments) {
+    const t = (seg.index + 1) / segments.length;
+    seg.mapX -= gapX * t;
+    seg.mapZ -= gapZ * t;
   }
   return points;
 }

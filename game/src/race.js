@@ -92,7 +92,7 @@ function spawnParticles(state, kind, count) {
       life: 0.35 + Math.random() * 0.4,
       vx: (Math.random() - 0.5) * 130,
       vy: -40 - Math.random() * 110,
-      x: (Math.random() - 0.5) * 90,
+      x: (Math.random() - 0.5) * 210,
       size: 3 + Math.random() * 7,
     });
   }

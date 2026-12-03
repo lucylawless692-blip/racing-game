@@ -21,7 +21,7 @@ export const RACE = {
   laps: 3,
   rivalCount: 7,
   countdownSeconds: 3.2,
-  gridGap: 900,           // world units between grid slots
+  gridGap: 1150,          // world units between grid slots
 };
 
 export const CAR = {
@@ -32,7 +32,7 @@ export const CAR = {
   offRoadDecel: -10100,
   offRoadLimit: 3400,                 // top speed while in the sand
   centrifugal: 0.315,                 // how hard a curve throws the car outward
-  widthWorld: 2300,                   // rival car width used for projection and contact
+  widthWorld: 1080,                   // rival car width used for projection and contact
   playerZ: 0,                         // filled in race.js from the camera geometry
 };
 
